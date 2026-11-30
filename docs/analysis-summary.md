@@ -64,6 +64,17 @@ RD-2000; it documents what was measured.
 - No sample-rate control request was ever sent to the device:
   no UAC SET_CUR, no vendor request. Stream start/stop was
   SET_INTERFACE alt switching only.
+- Follow-up at the top rate (2026-11-30): with the driver set
+  to 192000 Hz, ASIO streaming (both as-preset and after
+  `SetSampleRate(192000)`) and WASAPI playback with the Windows
+  default format set to 192000 Hz were measured the same way.
+  The wire rate stayed at **44.1 kHz in all cases** (44.099
+  bytes/packet average; 840k+ packets in the WASAPI session
+  alone), and no sample-rate request was sent at the moment of
+  any rate change. The ASIO buffer size scaled with the
+  selected rate (128 frames at 44.1/48 kHz, 512 frames at
+  192 kHz), keeping its duration roughly constant — consistent
+  with host-side resampling.
 - A read-only probe of the Roland Capture-series clock protocol
   from Linux (IN 0xC0 / request 3 / wValue 0x0001) timed out
   3/3 times, while standard requests answered immediately.
@@ -146,6 +157,12 @@ RD-2000; it documents what was measured.
 - ディスクリプタ上の公開レートは 44100 Hz のみ。Windows公式
   ドライバ使用時も、USBワイヤ上のレートは全条件で44.1kHz固定
   で、レート設定リクエストは送信されませんでした。
+- 192kHzでの追跡 (2026-11-30追加): ドライバ設定192kHzでの
+  ASIO再生 (設定のまま/SetSampleRate(192000)後とも) と、
+  Windows既定の形式を192000HzにしたWASAPI再生でも、ワイヤは
+  44.1kHzのままでした (WASAPIセッションだけで84万パケット超)。
+  ASIOバッファはレート比例 (44.1/48kHz時128フレーム、
+  192kHz時512フレーム) で、時間長がほぼ一定でした。
 - DSPファームウェアの全関数監査では、コードが使うレート即値は
   44100の換算3件のみで、48000以上は0件でした。
 - macOS版ドライバにはベンダー・クロック・プロトコル（書込み
