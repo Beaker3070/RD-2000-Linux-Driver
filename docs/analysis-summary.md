@@ -12,6 +12,23 @@
 > Facts and inferences are kept separate, as in the underlying
 > reports. Analysis date: 2026-11-30.
 
+## Note on Roland's official specifications
+
+Roland's official specifications for the RD-2000 list USB audio
+sampling frequencies of 192 / 96 / 88.2 / 48 / 44.1 kHz (24-bit,
+2ch playback / 2ch capture). In our measurements, however, the
+USB descriptors advertise 44100 Hz only, and the isochronous
+wire rate under the official Windows driver stayed at 44.1 kHz
+in every condition tested. With the current descriptor set
+(wMaxPacketSize 56 bytes), wire transfer above 48 kHz is not
+physically possible. The relationship between the advertised
+host-side sample rates and the actual USB transport rate —
+most consistent with the official drivers presenting multiple
+rates to the host while resampling internally to a fixed
+44.1 kHz wire stream — remains under investigation. This
+repository does not claim 44.1 kHz is a hardware limit of the
+RD-2000; it documents what was measured.
+
 ## Confirmed facts
 
 ### USB descriptors and on-device behaviour (measured)
@@ -99,6 +116,12 @@
 
 測定と静的解析の要約です（事実と推測は分けてあります）。
 
+- Roland公式仕様ではUSBオーディオのサンプリング周波数として
+  192/96/88.2/48/44.1kHzが掲げられていますが、実測で確認できた
+  のは44.1kHzのみです。公式仕様のレートとワイヤ実測の関係は
+  未解明であり、本リポジトリは44.1kHzをハードウェアの限界とは
+  主張しません（ホスト側提示レート＋ドライバ内SRCという解釈が
+  現在の証拠と最も整合します）。
 - ディスクリプタ上の公開レートは 44100 Hz のみ。Windows公式
   ドライバ使用時も、USBワイヤ上のレートは全条件で44.1kHz固定
   で、レート設定リクエストは送信されませんでした。
