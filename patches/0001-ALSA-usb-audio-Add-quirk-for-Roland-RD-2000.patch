@@ -1,0 +1,58 @@
+ALSA: usb-audio: Add quirk for Roland RD-2000
+
+The RD-2000 (0582:01e7) is a vendor-class USB device
+(bDeviceClass 255), so the generic snd-usb-audio device table never
+claims it. Add a composite quirk that binds its interfaces as:
+
+  interface 1: standard audio (playback)
+  interface 2: standard audio (capture)
+  interface 3: Roland MIDI
+
+The device advertises exactly one sample rate, 44100 Hz, in both
+directions in its USB descriptors, and that is all this quirk
+exposes. No rate-switching control is added.
+
+Verified on Fedora 44 (kernel 7.0.14): playback and capture both
+report "Rates: 44100".
+
+Note: unofficial quirk, not affiliated with Roland Corporation.
+Patch formatting and documentation prepared by Muse (AI assistant)
+at the owner's request.
+
+---
+ sound/usb/quirks-table.h | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+
+--- a/sound/usb/quirks-table.h
++++ b/sound/usb/quirks-table.h
+@@ -1333,6 +1333,30 @@
+ 	}
+ },
+ 
++/*
++ * Roland RD-2000 USB Audio/MIDI Quirks
++ *
++ * This file contains the quirk definitions for the Roland RD-2000 keyboard,
++ * which uses vendor-specific interfaces for audio and MIDI.
++ */
++{
++	USB_DEVICE_VENDOR_SPEC(0x0582, 0x01e7),
++	QUIRK_DRIVER_INFO {
++		.ifnum = QUIRK_ANY_INTERFACE,
++		.type = QUIRK_COMPOSITE,
++		.data = (const struct snd_usb_audio_quirk[]) {
++			/* Interface 1: Audio Playback */
++			{ QUIRK_DATA_STANDARD_AUDIO(1) },
++			/* Interface 2: Audio Capture */
++			{ QUIRK_DATA_STANDARD_AUDIO(2) },
++			/* Interface 3: MIDI (Roland-specific) */
++			{ .ifnum = 3, .type = QUIRK_MIDI_ROLAND },
++			/* Terminate the array */
++			{ .ifnum = -1 }
++		}
++	}
++},
++
+ /* UA101 and co are supported by another driver */
+ {
+ 	USB_DEVICE(0x0582, 0x0044), /* UA-1000 high speed */
