@@ -30,7 +30,7 @@ the stock kernel driver does not claim it by default. The patch in
 Everything else — formats, rates, and clocking — is stock kernel
 behavior.
 
-## Minimal notes (for now)
+## Notes
 
 - The device's USB descriptors advertise **44100 Hz only**
   (24-bit, 2ch, playback and capture). That is all ALSA exposes
@@ -39,9 +39,10 @@ behavior.
   playback and capture work, and `/proc/asound/card1/stream0`
   reports `Rates: 44100` for both directions.
 
-Detailed measurements, specifications, and further evidence are
-intentionally **not** published here yet. They will be added only
-after a fuller analysis is complete.
+A summary of the measurements and static analysis behind this
+design (wire-rate measurement, firmware audit, and official
+Windows/macOS driver analysis, with facts and inferences kept
+separate) is in [`docs/analysis-summary.md`](docs/analysis-summary.md).
 
 ## Usage
 
@@ -88,7 +89,7 @@ RD-2000 はベンダークラスのデバイスで、標準カーネルでは掴
 オーディオ、IF3 を Roland MIDI として割り当てます。それ以外は
 標準カーネルの挙動です。
 
-現時点で載せる証拠は最低限に留めます: ディスクリプタ上の公開
-レートは 44100 Hz のみであること、Fedora 44 実機で再生・録音が
-動作したこと。詳細な仕様・証拠は、ファームウェアのフル解析が
-終わってから追加します。
+ディスクリプタ上の公開レートは 44100 Hz のみで、Fedora 44 実機で
+再生・録音が動作しました。測定と解析（ファームウェア全監査、
+Windows/macOS公式ドライバ解析）の要約は
+`docs/analysis-summary.md` にあります。
