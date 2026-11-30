@@ -19,9 +19,21 @@ sampling frequencies of 192 / 96 / 88.2 / 48 / 44.1 kHz (24-bit,
 2ch playback / 2ch capture). In our measurements, however, the
 USB descriptors advertise 44100 Hz only, and the isochronous
 wire rate under the official Windows driver stayed at 44.1 kHz
-in every condition tested. With the current descriptor set
-(wMaxPacketSize 56 bytes), wire transfer above 48 kHz is not
-physically possible. The relationship between the advertised
+in every condition tested. Why the wire rate cannot exceed 48 kHz in the observed
+configuration: the audio format is 2 channels in 4-byte slots
+(24-bit samples in 32-bit slots), i.e. 8 bytes per sample
+frame. The endpoints are high-speed isochronous, one
+transaction per 125 µs microframe (8,000 microframes/s), and
+declare a wMaxPacketSize of 56 bytes, so at most 56 / 8 = 7
+sample frames fit in one microframe — a ceiling of 56,000
+frames/s. 44.1 kHz (an average of 44.1 bytes per microframe)
+and 48 kHz (48 bytes) fit; 88.2 kHz and above (88.2+ bytes)
+do not. This ceiling follows from the descriptor set the
+device presented under the conditions we tested; it is not a
+claim about every possible operating mode. A mode presenting
+different descriptors would change the calculation, but no
+such enumeration was observed under the Windows official
+driver (WASAPI or ASIO) or on Linux. The relationship between the advertised
 host-side sample rates and the actual USB transport rate —
 most consistent with the official drivers presenting multiple
 rates to the host while resampling internally to a fixed
@@ -122,6 +134,15 @@ RD-2000; it documents what was measured.
   未解明であり、本リポジトリは44.1kHzをハードウェアの限界とは
   主張しません（ホスト側提示レート＋ドライバ内SRCという解釈が
   現在の証拠と最も整合します）。
+- wMaxPacketSize の計算根拠: フォーマットは2ch×4バイト
+  スロット = 8バイト/フレーム、エンドポイントは125µs
+  マイクロフレームあたり1トランザクションで wMaxPacketSize
+  56バイトのため、上限は 56/8×8000 = 56,000フレーム/秒です。
+  44.1kHzと48kHzは収まりますが、88.2kHz以上はこの
+  ディスクリプタ構成には収まりません。ただしこれは観測した
+  動作条件で提示されたディスクリプタに基づく計算であり、
+  異なるディスクリプタを提示する動作モードの存在まで
+  否定するものではありません。
 - ディスクリプタ上の公開レートは 44100 Hz のみ。Windows公式
   ドライバ使用時も、USBワイヤ上のレートは全条件で44.1kHz固定
   で、レート設定リクエストは送信されませんでした。
