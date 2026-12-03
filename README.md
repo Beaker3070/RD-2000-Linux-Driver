@@ -69,6 +69,9 @@ git apply patches/0001-ALSA-usb-audio-Add-quirk-for-Roland-RD-2000.patch
 
 ## License
 
+This repository is licensed under the GNU General Public License
+v2.0 — see the [LICENSE](LICENSE) file for the full text.
+
 The patch is a derivative of the Linux kernel's `snd-usb-audio`
 driver and is licensed under GPL-2.0, same as the kernel.
 
